@@ -1,0 +1,12 @@
+# Не нужно для запуска игры
+/openspec/
+/tests/
+/docs/
+/.agents/
+/_new_logic.txt
+/assets/source/
+
+# Служебный мусор
+node_modules/
+.DS_Store
+Thumbs.db

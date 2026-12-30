@@ -1,0 +1,2079 @@
+/* Прототип «Корсары Сумерек»: фирменный стиль «Латунь и полночь».
+ * Все цвета задаются переменными; производные оттенки считаются через color-mix.
+ */
+
+:root {
+  /* Палитра «Ночная карта в таверне» */
+  --bg: #14100e;
+  --panel: #221b17;
+  --border-strong: #3a2f28;
+  --accent: #d9a441;
+  --character-token: #8a5a2b;
+  --team1: #b6403a;
+  --team2: #3f7d8c;
+  --team3: #5c9e63;
+  --team4: #c4a83a;
+  --text: #f0e6d6;
+  --success: #4e8f57;
+  --error: #a33c3c;
+
+  /* Производные оттенки */
+  --border: color-mix(in srgb, var(--border-strong) 72%, var(--panel));
+  --panel-bg: color-mix(in srgb, var(--panel) 85%, var(--bg));
+  --panel-strong: var(--panel);
+  --muted: color-mix(in srgb, var(--text) 62%, var(--bg));
+  --cell-bg: color-mix(in srgb, var(--panel) 45%, var(--bg));
+  --board-bg: color-mix(in srgb, var(--panel) 80%, var(--bg));
+  --frame-bg: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  --frame-edge: color-mix(in srgb, var(--accent) 42%, var(--border-strong));
+  --water-bg: color-mix(in srgb, var(--team2) 16%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
+  --outline-dark: color-mix(in srgb, var(--bg) 55%, transparent);
+  --cell-vignette: color-mix(in srgb, var(--bg) 52%, transparent);
+  /* Светлый оттенок успеха: на тёмно-зелёном поле обычный success почти сливается. */
+  --move-tint: color-mix(in srgb, var(--success) 55%, var(--text));
+  /* Выбор сложной клетки: отдельный цвет для доступных и уже выбранных клеток. */
+  --choice-tint: color-mix(in srgb, var(--team2) 62%, var(--text));
+  --choice-selected: color-mix(in srgb, var(--accent) 78%, var(--text));
+
+  /* Единые рамки и масштабы */
+  --border-width: 1px;
+  --radius: clamp(6px, 0.9vmin, 10px);
+  --avatar-unit: clamp(64px, 12vmin, 138px);
+  --frame-inset: clamp(46px, 7.6vmin, 92px);
+  --board-size: min(60vh, 44vw);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* ===== Оверлей выбора режима ===== */
+
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.start-overlay[hidden] {
+  display: none;
+}
+
+.start-card {
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  padding: clamp(16px, 3vmin, 26px);
+  background: var(--panel);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  text-align: center;
+}
+
+.start-title {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vmin, 1.8rem);
+  color: var(--accent);
+}
+
+.start-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+}
+
+.start-step[hidden],
+.start-message[hidden] {
+  display: none;
+}
+
+.start-lead {
+  margin: 0 0 0.2em;
+  color: var(--muted);
+}
+
+.start-button {
+  padding: 0.6em 0.9em;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.start-button:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.start-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.start-button-ghost {
+  color: var(--muted);
+}
+
+.start-message {
+  margin: 0;
+  color: var(--error);
+}
+
+/* ===== Оверлей значимого события ===== */
+
+.notice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.notice-overlay[hidden] {
+  display: none;
+}
+
+.notice-card {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: clamp(16px, 3vmin, 26px);
+  background: var(--panel);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  text-align: center;
+}
+
+.notice-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.6vmin, 1.5rem);
+  color: var(--accent);
+}
+
+.notice-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Оверлей результатов партии ===== */
+
+.results-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  backdrop-filter: blur(2px);
+  overflow-x: hidden;
+}
+
+.results-overlay[hidden] {
+  display: none;
+}
+
+.results-card {
+  width: min(360px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: clamp(16px, 3vmin, 26px);
+  background: var(--panel);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.results-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.8vmin, 1.6rem);
+  color: var(--accent);
+}
+
+.results-outcome {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.results-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35em 0.75em;
+  padding: 0.5em 0.7em;
+  background: var(--panel-bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  text-align: left;
+}
+
+.results-row.is-winner {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.results-name {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.results-gold {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.results-row.is-winner .results-gold {
+  color: var(--accent);
+}
+
+.results-button {
+  margin-top: 0.2em;
+}
+
+@media (max-width: 420px) {
+  .results-overlay {
+    padding: 10px;
+  }
+
+  .results-card {
+    width: 100%;
+    max-height: calc(100vh - 20px);
+    padding: 14px;
+  }
+
+  .results-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results-gold {
+    white-space: normal;
+  }
+}
+
+/* ===== Оверлей последнего подсмотра маяка ===== */
+
+.peek-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 16px 28px;
+  background: transparent;
+}
+
+.peek-overlay[hidden] {
+  display: none;
+}
+
+.peek-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.75em 1em;
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(2px);
+}
+
+.peek-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.peek-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+
+.peek-timer {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+/* ===== Оверлей подсказки клетки ===== */
+
+.hint-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.hint-overlay[hidden] {
+  display: none;
+}
+
+.hint-card {
+  width: min(380px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  padding: clamp(16px, 3vmin, 26px);
+  background: var(--panel);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+  text-align: center;
+}
+
+.hint-art {
+  position: relative;
+  width: min(200px, 40vmin);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cell-tint, var(--cell-bg));
+  border: var(--border-width) solid var(--border);
+}
+
+.hint-art.has-face-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--cell-face-image, none);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: rotate(var(--cell-rotation, 0deg));
+  transform-origin: center;
+}
+
+.hint-glyph {
+  color: var(--text);
+  font-size: clamp(2.4rem, 8vmin, 5rem);
+  line-height: 1;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 45%);
+}
+
+.hint-glyph[data-len="2"] {
+  font-size: clamp(1.8rem, 6vmin, 3.8rem);
+}
+
+.hint-glyph[data-len="3"] {
+  font-size: clamp(1.4rem, 4.6vmin, 2.8rem);
+}
+
+.hint-glyph[data-len="4"] {
+  font-size: clamp(1.1rem, 3.6vmin, 2.2rem);
+}
+
+.hint-face-count {
+  position: absolute;
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text);
+  font-size: clamp(2rem, 8vmin, 4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 80%), 0 0 8px rgb(0 0 0 / 55%);
+}
+
+.hint-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.4vmin, 1.4rem);
+  color: var(--accent);
+}
+
+.hint-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.hint-warning {
+  margin: 0;
+  color: var(--error);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hint-warning[hidden] {
+  display: none;
+}
+
+.hint-button {
+  width: 100%;
+  white-space: normal;
+}
+
+/* Цвет команды через переменную: метки, фишки и заглушки. */
+[data-player="0"] {
+  --team-color: var(--team1);
+}
+
+[data-player="1"] {
+  --team-color: var(--team2);
+}
+
+[data-player="2"] {
+  --team-color: var(--team3);
+}
+
+[data-player="3"] {
+  --team-color: var(--team4);
+}
+
+/* ===== Раскладка: три колонки ===== */
+
+.game {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(190px, 22vw) minmax(0, 1fr) minmax(190px, 22vw);
+  gap: clamp(8px, 1vw, 16px);
+  padding: clamp(8px, 1vw, 16px);
+}
+
+.side-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vmin, 14px);
+  padding: clamp(8px, 1.2vmin, 14px);
+  background: var(--panel-bg);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 26%);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  font-size: clamp(11px, 1.5vmin, 15px);
+}
+
+.center-column {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(4px, 0.8vh, 10px);
+}
+
+.game-footer {
+  width: 100%;
+  height: calc(var(--avatar-unit) + 2.2em);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.game-footer.is-two-rows {
+  height: calc(var(--avatar-unit) * 1.55 + 2.4em);
+}
+
+.crew-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.crew-avatar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.45vmin, 6px);
+  height: 100%;
+}
+
+.crew-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(8px, 1.4vmin, 20px);
+}
+
+.panel-avatar {
+  position: relative;
+  width: var(--avatar-unit);
+  height: calc(var(--avatar-unit) + 1.3em);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.game-footer.is-two-rows .panel-avatar {
+  width: calc(var(--avatar-unit) * 0.68);
+  height: calc(var(--avatar-unit) * 0.68 + 1.2em);
+}
+
+.panel-art {
+  display: block;
+  width: 100%;
+  height: calc(100% - 1.3em);
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+}
+
+.game-footer.is-two-rows .panel-art {
+  height: calc(100% - 1.2em);
+}
+
+.panel-art.portrait-placeholder {
+  height: calc(100% - 1.3em);
+  aspect-ratio: auto;
+  font-size: clamp(1.2rem, 3.4vmin, 2.6rem);
+}
+
+.game-footer.is-two-rows .panel-art.portrait-placeholder {
+  height: calc(100% - 1.2em);
+  font-size: clamp(1rem, 2.4vmin, 1.8rem);
+}
+
+.avatar-name {
+  text-align: center;
+  display: block;
+  font-size: clamp(8px, 0.95vmin, 11px);
+  line-height: 1.1;
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.game-footer.is-two-rows .avatar-name {
+  font-size: clamp(7px, 0.8vmin, 9px);
+  line-height: 1.05;
+}
+
+.panel-avatar.is-silhouette .panel-art,
+.panel-avatar.is-silhouette .portrait-placeholder {
+  filter: brightness(0.22) contrast(1.2) saturate(0);
+}
+
+.panel-avatar.is-visible .panel-art,
+.panel-avatar.is-visible .portrait-placeholder {
+  filter: none;
+}
+
+/* ===== Поле ===== */
+
+.game-body {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-stage {
+  position: relative;
+  width: calc(var(--board-size) + (2 * var(--frame-inset)));
+  height: calc(var(--board-size) + (2 * var(--frame-inset)));
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.board {
+  position: relative;
+  width: var(--board-size);
+  height: var(--board-size);
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  grid-template-rows: repeat(11, 1fr);
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.cell {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  cursor: pointer;
+  background-color: var(--cell-bg);
+  background-image: var(--board-map-image, none);
+  background-size: 1100% 1100%;
+  background-position: var(--map-x, 0) var(--map-y, 0);
+  background-repeat: no-repeat;
+  overflow: visible;
+}
+
+/* Виньетка закрытой карточки: края клетки темнее центра. */
+.cell:not(.cell-corner)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    var(--cell-vignette) 100%
+  );
+}
+
+/* Подсветка клетки цветом: слой лежит поверх лица клетки, но под фишками,
+ * счётчиком и бейджами, чтобы открытые клетки тоже подсвечивались. */
+.cell:not(.cell-corner)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: transparent;
+  transition: background-color 120ms ease;
+}
+
+/* Срезанные углы острова: пустые слоты сетки остаются частью рамки. */
+.cell-corner {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+}
+
+.cell:hover:not(.selected):not(.target):not(.valid-target):not(.pending-target):not(.pending-candidate):not(.pending-selected)::after {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.cell.selected {
+  z-index: 1;
+}
+
+.cell.selected::after {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* Подсвеченная цель хода: первый клик, ход выполняется вторым кликом. */
+.cell.target {
+  z-index: 1;
+}
+
+.cell.target::after {
+  background: color-mix(in srgb, var(--accent) 58%, transparent);
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.cell.valid-target:not(.target)::after {
+  background: color-mix(in srgb, var(--move-tint) 50%, transparent);
+}
+
+.cell.pending-target {
+  z-index: 1;
+}
+
+.cell.pending-target:not(.pending-selected)::after {
+  background: color-mix(in srgb, var(--choice-tint) 54%, transparent);
+}
+
+.cell.pending-selected::after {
+  background: color-mix(in srgb, var(--choice-selected) 62%, transparent);
+  box-shadow: inset 0 0 0 2px var(--choice-selected);
+}
+
+.cell.pending-candidate::after {
+  background: color-mix(in srgb, var(--choice-selected) 62%, transparent);
+  box-shadow: inset 0 0 0 2px var(--choice-selected);
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+/* Открытая клетка, закрытая при включённом показе в режиме разработчика
+ * и подсмотренная маяком во время выбора: лицо вместо рубашки. */
+.cell.cell-open,
+.cell.cell-dev-reveal,
+.cell.cell-peek-reveal {
+  background-color: var(--cell-tint, var(--cell-bg));
+  background-image: none;
+}
+
+.cell.cell-open::before,
+.cell.cell-dev-reveal::before,
+.cell.cell-peek-reveal::before {
+  display: block;
+  background-image: var(--cell-face-image, none);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: rotate(var(--cell-rotation, 0deg));
+  transform-origin: center;
+}
+
+/* Заглушка лица, пока картинка клетки не сгенерирована: тон типа и символ. */
+.cell-glyph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--text);
+  font-size: calc(var(--board-size) / 11 * 0.52);
+  line-height: 1;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+  transform: rotate(var(--cell-rotation, 0deg));
+  transform-origin: center;
+}
+
+.cell-glyph[data-len="2"] {
+  font-size: calc(var(--board-size) / 11 * 0.34);
+}
+
+.cell-glyph[data-len="3"] {
+  font-size: calc(var(--board-size) / 11 * 0.26);
+}
+
+.cell-glyph[data-len="4"] {
+  font-size: calc(var(--board-size) / 11 * 0.22);
+}
+
+/* Число бутылок или ступеней поверх лица: справа и без перехвата кликов. */
+.cell-face-count {
+  position: absolute;
+  top: 50%;
+  right: 6%;
+  z-index: 2;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text);
+  font-size: clamp(9px, calc(var(--board-size) / 11 * 0.38), 26px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 80%), 0 0 4px rgb(0 0 0 / 55%);
+}
+
+/* Золото на клетках: временные CSS-иконки и компактные бейджи. */
+.cell-loot-badge {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  max-width: 94%;
+  pointer-events: none;
+}
+
+.loot-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18em;
+  padding: 0.18em 0.45em;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  border: var(--border-width) solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.cell-loot-badge .loot-chip {
+  gap: 0.12em;
+  padding: 0.08em 0.28em;
+  font-size: clamp(7px, calc(var(--board-size) / 38), 13px);
+}
+
+.loot-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+.loot-icon-coin {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #ffe7a3 0 18%,
+    var(--accent) 55%,
+    color-mix(in srgb, var(--accent) 55%, var(--bg)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, var(--bg));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.loot-icon-coin.loot-icon-art {
+  display: block;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+.loot-icon-crown {
+  color: var(--accent);
+  font-size: 0.95em;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 45%);
+}
+
+.loot-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Тона заглушек клеток: производные палитры. */
+[data-tone="leaf"] {
+  --cell-tint: color-mix(in srgb, var(--success) 52%, var(--bg));
+}
+
+[data-tone="sand"] {
+  --cell-tint: color-mix(in srgb, var(--accent) 46%, var(--bg));
+}
+
+[data-tone="water"] {
+  --cell-tint: color-mix(in srgb, var(--team2) 62%, var(--bg));
+}
+
+[data-tone="gold"] {
+  --cell-tint: color-mix(in srgb, var(--accent) 78%, var(--bg));
+}
+
+[data-tone="danger"] {
+  --cell-tint: color-mix(in srgb, var(--error) 62%, var(--bg));
+}
+
+[data-tone="stone"] {
+  --cell-tint: color-mix(in srgb, var(--text) 26%, var(--bg));
+}
+
+[data-tone="dark"] {
+  --cell-tint: color-mix(in srgb, var(--panel) 78%, var(--bg));
+}
+
+/* Прибрежная рамка: вода и корабли — отдельные позиции вокруг острова. */
+.coastal-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--water-bg);
+  border: var(--border-width) solid var(--frame-edge);
+  border-radius: calc(var(--radius) + 0.4vmin);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 34%);
+}
+
+/* Текстура моря: тайл поверх палитровой заливки-заглушки. */
+.has-sea-art .coastal-frame {
+  background-image: url("assets/board/sea.png");
+  background-repeat: repeat;
+  background-size: calc(var(--board-size) / 2.4) auto;
+  background-position: center;
+}
+
+.ship {
+  position: absolute;
+  width: calc(100% / 13);
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--border-width) solid var(--team-color, var(--accent));
+  border-radius: var(--radius);
+  background: var(--team-color, var(--accent));
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+/* Текстура корабля: корпус бортом к острову, нос по направлению хода. */
+.has-ship-art .ship {
+  border-color: transparent;
+  border-radius: 0;
+  background: transparent;
+}
+
+.has-ship-art .ship::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("assets/board/ship.png") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 2px var(--team-color, var(--accent)))
+    drop-shadow(0 0 4px color-mix(in srgb, var(--team-color, var(--accent)) 55%, transparent));
+  pointer-events: none;
+}
+
+.has-ship-art .ship[data-heading="east"]::before {
+  transform: rotate(90deg);
+}
+
+.has-ship-art .ship[data-heading="south"]::before {
+  transform: rotate(180deg);
+}
+
+.has-ship-art .ship[data-heading="west"]::before {
+  transform: rotate(-90deg);
+}
+
+/* Выделение корабля — свечение по силуэту, без квадратной рамки. */
+.has-ship-art .ship.selected::before {
+  filter: brightness(1.2) drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 10px var(--accent));
+}
+
+.has-ship-art .ship.valid-target::before {
+  filter: brightness(1.2) drop-shadow(0 0 4px var(--move-tint)) drop-shadow(0 0 10px var(--move-tint));
+}
+
+.has-ship-art .ship.target::before {
+  filter: brightness(1.25) drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px var(--accent));
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+/* Фолбэк без текстуры: квадратная заглушка выделяется рамкой. */
+html:not(.has-ship-art) .ship.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+html:not(.has-ship-art) .ship.valid-target {
+  outline: 2px solid color-mix(in srgb, var(--success) 65%, transparent);
+  outline-offset: 1px;
+}
+
+html:not(.has-ship-art) .ship.target {
+  outline: 3px dashed var(--accent);
+  outline-offset: 1px;
+}
+
+/* Корабль как вариант выбора сложной клетки (самолёт, пещера, разлом). */
+.has-ship-art .ship.pending-target:not(.pending-selected)::before {
+  filter: drop-shadow(0 0 4px var(--choice-tint)) drop-shadow(0 0 9px var(--choice-tint));
+}
+
+.has-ship-art .ship.pending-selected::before {
+  filter: brightness(1.15) drop-shadow(0 0 5px var(--choice-selected))
+    drop-shadow(0 0 12px var(--choice-selected));
+}
+
+.has-ship-art .ship.pending-candidate::before {
+  filter: brightness(1.15) drop-shadow(0 0 5px var(--choice-selected))
+    drop-shadow(0 0 12px var(--choice-selected));
+}
+
+html:not(.has-ship-art) .ship.pending-target:not(.pending-selected) {
+  outline: 2px solid var(--choice-tint);
+  outline-offset: 1px;
+}
+
+html:not(.has-ship-art) .ship.pending-selected {
+  outline: 3px solid var(--choice-selected);
+  outline-offset: 1px;
+}
+
+html:not(.has-ship-art) .ship.pending-candidate {
+  outline: 3px solid var(--choice-selected);
+  outline-offset: 1px;
+}
+
+.ship-move-target {
+  position: absolute;
+  width: calc(100% / 13);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--move-tint) 40%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--move-tint) 45%, transparent);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.ship-stack {
+  position: absolute;
+  inset: 0;
+}
+
+.ship-stack .token {
+  width: 22%;
+}
+
+.ship-stack .token.token-count-4 {
+  width: 18%;
+}
+
+.ship-stack .token.token-count-5,
+.ship-stack .token.token-count-6 {
+  width: 16%;
+}
+
+.ship-move-target.target {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+/* Водная клетка: кликабельная зона на рамке, корабли рисуются поверх неё. */
+.water-cell {
+  position: absolute;
+  width: calc(100% / 13);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.water-cell:hover:not(.selected):not(.target):not(.valid-target):not(.pending-target):not(.pending-candidate):not(.pending-selected) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.water-cell.selected {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.water-cell.valid-target:not(.target) {
+  background: color-mix(in srgb, var(--move-tint) 32%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--move-tint) 40%, transparent);
+}
+
+.water-cell.target {
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.water-cell.pending-target:not(.pending-selected) {
+  background: color-mix(in srgb, var(--choice-tint) 34%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--choice-tint) 45%, transparent);
+}
+
+.water-cell.pending-selected {
+  background: color-mix(in srgb, var(--choice-selected) 46%, transparent);
+  box-shadow: 0 0 0 2px var(--choice-selected);
+}
+
+.water-cell.pending-candidate {
+  background: color-mix(in srgb, var(--choice-selected) 46%, transparent);
+  box-shadow: 0 0 0 2px var(--choice-selected);
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.water-cell .token {
+  width: 58%;
+}
+
+.water-cell .token.token-count-2,
+.water-cell .token.token-count-3 {
+  width: 42%;
+}
+
+.water-cell .token.token-count-4,
+.water-cell .token.token-count-5,
+.water-cell .token.token-count-6 {
+  width: 36%;
+}
+
+/* Вражеский корабль на пути пловца: подсветка столкновения, а не подъёма. */
+.has-ship-art .ship.collision-target::before {
+  filter: drop-shadow(0 0 4px var(--error))
+    drop-shadow(0 0 9px color-mix(in srgb, var(--error) 60%, transparent));
+}
+
+.has-ship-art .ship.collision-target.target::before {
+  filter: brightness(1.2) drop-shadow(0 0 5px var(--error)) drop-shadow(0 0 12px var(--error));
+  animation: target-pulse 1.1s ease-in-out infinite alternate;
+}
+
+html:not(.has-ship-art) .ship.collision-target {
+  outline: 2px solid color-mix(in srgb, var(--error) 70%, transparent);
+  outline-offset: 1px;
+}
+
+@keyframes target-pulse {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===== Фишки на поле ===== */
+
+.token {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  width: 34%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.token.token-count-4 {
+  width: 28%;
+}
+
+.token.token-count-5,
+.token.token-count-6 {
+  width: 24%;
+}
+
+.token-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--outline-dark);
+  background: var(--team-color, var(--accent));
+  font-size: clamp(4px, 0.65vmin, 9px);
+  line-height: 1;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.token-kind-character .token-circle {
+  background: var(--character-token);
+}
+
+.token-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--team-color, var(--accent));
+  background: color-mix(in srgb, var(--team-color, var(--accent)) 26%, var(--panel));
+  object-fit: cover;
+  object-position: center top;
+  box-shadow: 0 0 0 1px var(--outline-dark);
+}
+
+.token .portrait-placeholder.token-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  border: 2px solid var(--team-color, var(--accent));
+  background: color-mix(in srgb, var(--team-color, var(--accent)) 34%, var(--panel));
+  color: var(--text);
+  font-size: clamp(0.45rem, 0.85vmin, 0.85rem);
+  line-height: 1;
+}
+
+.token.token-selected .token-circle,
+.token.token-selected .token-portrait {
+  box-shadow: 0 0 0 3px var(--accent), 0 0 8px var(--accent-soft);
+}
+
+.token.token-dim .token-circle,
+.token.token-dim .token-portrait {
+  filter: brightness(0.7) saturate(0.8);
+}
+
+.token-step-badge {
+  position: absolute;
+  top: -8%;
+  right: -14%;
+  padding: 0 0.3em;
+  font-size: clamp(5px, 0.78vmin, 10px);
+  line-height: 1.25;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--panel-bg);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.token-cave-badge {
+  position: absolute;
+  top: -8%;
+  left: -14%;
+  padding: 0 0.25em;
+  font-size: clamp(5px, 0.78vmin, 10px);
+  line-height: 1.25;
+  color: var(--text);
+  background: var(--panel-bg);
+  border: 1px solid var(--choice-tint);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.portrait-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--outline-dark);
+  background: var(--team-color, var(--accent));
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ===== Левая панель «Экипаж» ===== */
+
+.crew-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.new-game-button {
+  padding: 0.35em 0.8em;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.new-game-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dev-reveal-toggle {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.5em;
+  height: 1.4em;
+  padding: 0;
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+  background: var(--cell-bg);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dev-reveal-toggle[hidden] {
+  display: none;
+}
+
+.dev-reveal-toggle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.16em;
+  width: 0.94em;
+  height: 0.94em;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-50%);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.dev-reveal-toggle:hover {
+  border-color: var(--accent);
+}
+
+.dev-reveal-toggle[aria-checked="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 26%, var(--panel-strong));
+}
+
+.dev-reveal-toggle[aria-checked="true"]::after {
+  background: var(--accent);
+  transform: translate(calc(100% + 0.14em), -50%);
+}
+
+.dev-reveal-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dev-reset-button {
+  flex: 0 1 auto;
+  padding: 0.35em 0.7em;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.dev-reset-button[hidden] {
+  display: none;
+}
+
+.dev-reset-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dev-reset-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hints-toggle {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-width: 0;
+  padding: 0.25em 0.5em;
+  font: inherit;
+  font-size: 0.9em;
+  color: var(--text);
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.hints-toggle[hidden] {
+  display: none;
+}
+
+.hints-toggle:hover {
+  border-color: var(--accent);
+}
+
+.hints-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hints-toggle-label {
+  white-space: nowrap;
+}
+
+.hints-toggle-track {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.1em;
+  height: 1.2em;
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+  background: var(--cell-bg);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.hints-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.14em;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: var(--muted);
+  transform: translateY(-50%);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.hints-toggle[aria-checked="true"] .hints-toggle-track {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 26%, var(--panel-strong));
+}
+
+.hints-toggle[aria-checked="true"] .hints-toggle-track::after {
+  background: var(--accent);
+  transform: translate(calc(100% + 0.16em), -50%);
+}
+
+.crew-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vmin, 14px);
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.crew-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.crew-list::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.crew-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.6em;
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.crew-card.is-active {
+  border-color: var(--team-color, var(--accent));
+  background: color-mix(in srgb, var(--team-color, var(--accent)) 14%, var(--panel-strong));
+  box-shadow: inset 3px 0 0 var(--team-color, var(--accent));
+}
+
+.party-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  padding: 0.7em;
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.crew-name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.crew-name::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--team-color, var(--accent));
+}
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+}
+
+.stat-icon {
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.stat-icon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+
+.roster {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em;
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+}
+
+.roster-avatar {
+  flex: 0 0 auto;
+  width: 2.2em;
+  height: 2.2em;
+  font-size: inherit;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.roster-avatar.portrait-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+}
+
+.roster-character {
+  border-color: color-mix(in srgb, var(--team-color, var(--accent)) 45%, var(--border));
+}
+
+.roster-item.is-dead {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.roster-item.is-dead .roster-name {
+  color: var(--muted, var(--text));
+  text-decoration: line-through;
+}
+
+/* ===== Правая панель «Партия» ===== */
+
+.party-turn {
+  padding: 0.45em 0.6em;
+  background: color-mix(in srgb, var(--team-color, var(--accent)) 16%, var(--panel-strong));
+  border: var(--border-width) solid color-mix(in srgb, var(--team-color, var(--accent)) 38%, transparent);
+  margin: 0;
+  font-weight: 700;
+  color: var(--team-color, var(--text));
+}
+
+.party-event {
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.party-pirate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  min-width: 0;
+  padding: 0.55em 0.6em;
+  background: color-mix(in srgb, var(--team-color, var(--accent)) 10%, var(--panel-strong));
+  border: var(--border-width) solid color-mix(in srgb, var(--team-color, var(--accent)) 42%, var(--border));
+  border-radius: var(--radius);
+}
+
+.party-pirate-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22em;
+  min-width: 0;
+}
+
+.party-pirate-name {
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.party-pirate-status {
+  align-self: flex-start;
+  padding: 0.1em 0.5em;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--choice-tint);
+  background: color-mix(in srgb, var(--choice-tint) 22%, var(--panel-strong));
+  border: var(--border-width) solid color-mix(in srgb, var(--choice-tint) 55%, transparent);
+  border-radius: 999px;
+}
+
+.cargo-indicator {
+  color: var(--muted);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.cargo-indicator[data-cargo="coin"],
+.cargo-indicator[data-cargo="crown"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cargo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.cargo-action-button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.45em 0.55em;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-bg);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cargo-action-button:hover,
+.cargo-action-button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel-bg));
+  outline: none;
+}
+
+.cargo-action-button[data-cargo-action="use-rum"],
+.cargo-action-button[data-cargo-action="swear"],
+.cargo-action-button[data-cargo-action="advance"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel-bg));
+}
+
+.cargo-action-button[data-cargo-action="use-rum"]:hover,
+.cargo-action-button[data-cargo-action="use-rum"]:focus-visible,
+.cargo-action-button[data-cargo-action="swear"]:hover,
+.cargo-action-button[data-cargo-action="swear"]:focus-visible,
+.cargo-action-button[data-cargo-action="advance"]:hover,
+.cargo-action-button[data-cargo-action="advance"]:focus-visible {
+  background: color-mix(in srgb, var(--accent) 24%, var(--panel-bg));
+}
+
+.cargo-action-button[data-revive-token-id] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel-bg));
+}
+
+.cargo-action-button[data-revive-token-id]:hover,
+.cargo-action-button[data-revive-token-id]:focus-visible {
+  background: color-mix(in srgb, var(--accent) 22%, var(--panel-bg));
+}
+
+.party-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.5em;
+  padding: 0.25em 0.5em;
+  background: var(--panel-strong);
+  border: var(--border-width) solid var(--border);
+  border-radius: 999px;
+}
+
+.party-meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5em;
+  color: var(--muted);
+}
+
+/* ===== Правая панель: крупный план выбранной клетки ===== */
+
+.cell-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  padding-bottom: 0.7em;
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.cell-preview-art {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 32vh);
+  aspect-ratio: 1;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--cell-tint, var(--cell-bg));
+  border: var(--border-width) solid var(--border);
+}
+
+.cell-preview-art.has-face-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--cell-face-image, none);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: rotate(var(--cell-rotation, 0deg));
+  transform-origin: center;
+}
+
+.cell-preview-back {
+  background-image: var(--board-map-image, none);
+  background-size: 1100% 1100%;
+  background-position: var(--map-x, 0) var(--map-y, 0);
+  background-repeat: no-repeat;
+}
+
+.cell-preview-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    var(--cell-vignette) 100%
+  );
+}
+
+/* Водная клетка в крупном плане: та же палитра моря, без текстуры клетки. */
+.cell-preview-water {
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      color-mix(in srgb, var(--team2) 55%, var(--text)) 0%,
+      transparent 58%
+    ),
+    var(--water-bg);
+}
+
+.cell-preview-glyph {
+  color: var(--text);
+  font-size: clamp(2.4rem, 8vmin, 5.5rem);
+  line-height: 1;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 45%);
+  transform: rotate(var(--cell-rotation, 0deg));
+  transform-origin: center;
+}
+
+.cell-preview-glyph[data-len="2"] {
+  font-size: clamp(1.8rem, 6vmin, 4rem);
+}
+
+.cell-preview-glyph[data-len="3"] {
+  font-size: clamp(1.4rem, 4.6vmin, 3rem);
+}
+
+.cell-preview-glyph[data-len="4"] {
+  font-size: clamp(1.1rem, 3.6vmin, 2.4rem);
+}
+
+/* Число бутылок или ступеней в крупном плане: та же логика, что и на поле. */
+.cell-preview-face-count {
+  position: absolute;
+  top: 50%;
+  right: 5%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text);
+  font-size: clamp(2rem, 8vmin, 4.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgb(0 0 0 / 80%), 0 0 8px rgb(0 0 0 / 55%);
+}
+
+.cell-preview-name {
+  margin: 0;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cell-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.cell-preview-desc {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* ===== Правая панель: подсказка выбора сложной клетки ===== */
+
+.pending-choice-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.55em 0.6em;
+  background: color-mix(in srgb, var(--choice-tint) 12%, var(--panel-strong));
+  border: var(--border-width) solid color-mix(in srgb, var(--choice-tint) 45%, var(--border));
+  border-radius: var(--radius);
+}
+
+.pending-choice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35em;
+}
+
+.pending-choice-title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pending-choice-progress {
+  padding: 0.1em 0.5em;
+  font-size: 0.85em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--choice-tint);
+  border: var(--border-width) solid var(--choice-tint);
+  border-radius: 999px;
+}
+
+.pending-choice-text {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* ===== Узкий экран: панели перестраиваются без ползунков ===== */
+
+@media (max-width: 900px) {
+  :root {
+    --avatar-unit: clamp(48px, 10vmin, 96px);
+    --frame-inset: clamp(26px, 5.6vmin, 52px);
+    --board-size: min(46vh, 78vw);
+  }
+
+  html,
+  body {
+    overflow-y: auto;
+  }
+
+  .game {
+    height: auto;
+    min-height: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .center-column {
+    order: -1;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .game-body {
+    flex: 1;
+  }
+
+  .crew-side {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .crew-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .party-side {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: column;
+  }
+
+  .party-card {
+    width: 100%;
+  }
+
+  .party-pirate-head {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35em;
+  }
+
+  .crew-card {
+    flex: 1 1 45%;
+  }
+
+  .roster {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .roster-item {
+    flex: 1 1 40%;
+  }
+
+  .game-footer {
+    height: calc(var(--avatar-unit) + 1.4em);
+  }
+
+  .game-footer.is-two-rows {
+    height: calc(var(--avatar-unit) * 1.55 + 1.8em);
+  }
+
+  .crew-avatar-row {
+    gap: clamp(6px, 1.8vmin, 14px);
+  }
+
+  .party-side {
+    max-height: none;
+  }
+
+  .crew-side {
+    max-height: 30vh;
+  }
+
+  .coastal-frame {
+    inset: 0;
+  }
+
+  .game-body {
+    padding-top: 0;
+  }
+
+  .cell-preview {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .cell-preview-art {
+    width: 6.5em;
+    max-width: none;
+    flex: 0 0 auto;
+  }
+
+  .cell-preview-head {
+    flex: 1 1 55%;
+  }
+
+  .cell-preview-desc {
+    flex: 1 1 100%;
+  }
+
+  .cell-preview-glyph {
+    font-size: 2rem;
+  }
+
+  .cell-preview-glyph[data-len="2"] {
+    font-size: 1.5rem;
+  }
+
+  .cell-preview-glyph[data-len="3"] {
+    font-size: 1.2rem;
+  }
+
+  .cell-preview-glyph[data-len="4"] {
+    font-size: 1rem;
+  }
+}

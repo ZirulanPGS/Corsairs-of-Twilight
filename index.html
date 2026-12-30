@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корсары Сумерек — прототип</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="start-overlay" id="start-overlay" hidden>
+    <section class="start-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <h1 class="start-title" id="start-title">Корсары Сумерек</h1>
+      <div class="start-step" data-step="mode">
+        <p class="start-lead">Как играем?</p>
+        <button type="button" class="start-button" data-action="local">На одном компьютере</button>
+        <button type="button" class="start-button" data-action="network">По сети (создать сервер)</button>
+        <p class="start-message" id="start-message" role="status" hidden>Сетевая игра пока не готова</p>
+      </div>
+      <div class="start-step" data-step="players" hidden>
+        <p class="start-lead">Сколько игроков?</p>
+        <button type="button" class="start-button" data-action="start-2">2 игрока</button>
+        <button type="button" class="start-button" data-action="start-3">3 игрока</button>
+        <button type="button" class="start-button" data-action="start-4">4 игрока</button>
+        <button type="button" class="start-button" data-action="start-dev">Режим разработчика</button>
+        <button type="button" class="start-button start-button-ghost" data-action="back">Назад</button>
+      </div>
+    </section>
+  </div>
+  <div class="notice-overlay" id="notice-overlay" hidden>
+    <section class="notice-card" role="alertdialog" aria-modal="true" aria-labelledby="notice-title" aria-describedby="notice-text">
+      <h2 class="notice-title" id="notice-title">Событие</h2>
+      <p class="notice-text" id="notice-text"></p>
+      <button type="button" class="start-button notice-button" id="notice-ok">Ок</button>
+    </section>
+  </div>
+  <div class="peek-overlay" id="peek-overlay" hidden>
+    <section class="peek-card" role="dialog" aria-modal="true" aria-label="Подсмотр клетки">
+      <p class="peek-text" id="peek-text"></p>
+      <button type="button" class="start-button peek-button" id="peek-continue">
+        Продолжить <span class="peek-timer" id="peek-timer">10 с</span>
+      </button>
+    </section>
+  </div>
+  <div class="hint-overlay" id="hint-overlay" hidden>
+    <section class="hint-card" role="dialog" aria-modal="true" aria-labelledby="hint-title" aria-describedby="hint-text">
+      <div class="hint-art" id="hint-art" aria-hidden="true"></div>
+      <h2 class="hint-title" id="hint-title"></h2>
+      <p class="hint-text" id="hint-text"></p>
+      <p class="hint-warning" id="hint-warning" hidden>Остальные, отвернулись!</p>
+      <button type="button" class="start-button hint-button" id="hint-ok">Понятно</button>
+    </section>
+  </div>
+  <div class="results-overlay" id="results-overlay" hidden>
+    <section class="results-card" role="dialog" aria-modal="true" aria-labelledby="results-title">
+      <h2 class="results-title" id="results-title">Партия окончена</h2>
+      <p class="results-outcome" id="results-outcome"></p>
+      <ul class="results-list" id="results-list"></ul>
+      <button type="button" class="start-button results-button" id="results-new-game">Новая игра</button>
+    </section>
+  </div>
+  <main class="game">
+    <aside class="side-panel crew-side" aria-label="Экипаж">
+      <div class="crew-header">
+        <button type="button" class="new-game-button" id="new-game-button">Новая игра</button>
+        <button type="button" class="dev-reveal-toggle" id="dev-reveal-toggle"
+          role="switch" aria-checked="false" aria-label="Показать все клетки" hidden></button>
+        <button type="button" class="dev-reveal-toggle" id="dev-free-move-toggle"
+          role="switch" aria-checked="false" aria-label="Свободное перемещение" hidden></button>
+        <button type="button" class="dev-reset-button" id="dev-reset-used" hidden>Сбросить used</button>
+        <button type="button" class="hints-toggle" id="hints-toggle"
+          role="switch" aria-checked="true" aria-label="Включить подсказки">
+          <span class="hints-toggle-label">Подсказки</span>
+          <span class="hints-toggle-track" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="crew-list" id="crew-list"></div>
+    </aside>
+    <section class="center-column">
+      <div class="game-body">
+        <div class="board-stage">
+          <div class="coastal-frame" id="coastal-frame" aria-label="Прибрежная рамка"></div>
+          <div class="board" id="board" aria-label="Игровое поле 11 на 11"></div>
+        </div>
+      </div>
+      <footer class="game-footer">
+        <div class="crew-panel" id="crew-panel" aria-label="Персонажи выбранной клетки"></div>
+      </footer>
+    </section>
+    <aside class="side-panel party-side" id="party-panel" aria-label="Партия"><div class="party-card"></div></aside>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
